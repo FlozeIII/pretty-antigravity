@@ -83,18 +83,23 @@ header,
   color: var(--pa-text-primary);
 }
 
-/* 4. 输入框与多行文本域 */
-textarea,
+/* 4. 输入框与多行文本域：保持内部打字区透明无框，绝不在外层输入卡片里再套一层盒子 */
+textarea {
+  background-color: transparent !important;
+  color: var(--pa-text-primary) !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
 input[type="text"],
-input[type="search"],
-[data-chat-input] {
+input[type="search"] {
   background-color: var(--pa-bg-input) !important;
   color: var(--pa-text-primary) !important;
   border-color: var(--pa-border) !important;
-  border-radius: calc(var(--pa-radius-card) * var(--pa-radius-scale)) !important;
+  border-radius: calc(var(--pa-radius-base) * var(--pa-radius-scale)) !important;
 }
 
-textarea:focus,
 input[type="text"]:focus,
 input[type="search"]:focus {
   border-color: var(--pa-accent) !important;

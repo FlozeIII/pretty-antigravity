@@ -60,14 +60,6 @@ main {
   border: 1px solid rgba(164, 174, 255, 0.10) !important;
 }
 
-/* 对话输入区：克制描边，自然沉入底部 */
-textarea,
-[data-chat-input],
-[class*="composer" i] {
-  background-color: rgba(29, 31, 46, 0.85) !important;
-  border: 1px solid rgba(164, 174, 255, 0.09) !important;
-}
-
 /* 思考与工具折叠卡片：低噪柔和层次 */
 details,
 [data-thinking],
