@@ -1,9 +1,11 @@
 /**
  * Pretty Antigravity 语义 Design Token → Host App 基础选择器映射层
  *
- * 所有规则仅消费 `--pa-*` 变量，将 Host App DOM/类名变更的影响收敛在此文件内。
- * 作用范围：Host App 主界面壳、侧边栏、对话画布、Markdown 排版、代码块、思考/工具折叠卡片、
- * 输入区域、滚动条及内置 Artifact 预览（外部网页与第三方 MCP App 由主进程 Loader 按 URL 排除）。
+ * 设计原则：
+ * 1. 严禁使用 `[class*="bg-..."]` / `[class*="border-..."]` 等子串通配，避免误伤
+ *    Tailwind 的 `hover:bg-*` / `focus:border-*` 类导致普通透明按钮常亮凸起。
+ * 2. 优先通过 `:root` CSS 变量与语义标签（html/body/main/aside/article/pre/code/details/textarea）
+ *    实现克制、自然的整体换肤与阅读排版增强。
  */
 export const BASE_MAPPING_CSS = `/* === Layer 1: Pretty Antigravity Base Selector Mapping === */
 
@@ -15,9 +17,11 @@ export const BASE_MAPPING_CSS = `/* === Layer 1: Pretty Antigravity Base Selecto
   --pa-radius-scale: 1;
   --pa-chat-max-width: 860px;
 
-  /* 同步常见宿主级 CSS 变量别名，最大化兼容 Antigravity 原生组件与 Tailwind 主题变量 */
+  /* 同步常见宿主级 CSS 变量别名 */
   --background: var(--pa-bg-canvas);
   --foreground: var(--pa-text-primary);
+  --surface: var(--pa-bg-surface);
+  --surface-hover: var(--pa-bg-surface-hover);
   --card: var(--pa-bg-surface);
   --card-foreground: var(--pa-text-primary);
   --popover: var(--pa-bg-surface);
@@ -33,16 +37,23 @@ export const BASE_MAPPING_CSS = `/* === Layer 1: Pretty Antigravity Base Selecto
   --border: var(--pa-border);
   --input: var(--pa-bg-input);
   --ring: var(--pa-accent);
+  --sidebar: var(--pa-bg-sidebar);
+  --sidebar-background: var(--pa-bg-sidebar);
+  --sidebar-foreground: var(--pa-text-primary);
+  --sidebar-border: var(--pa-border-subtle);
+  --sidebar-accent: var(--pa-bg-surface-hover);
+  --sidebar-accent-foreground: var(--pa-text-primary);
 }
 
-/* 全局画布与基础排版 */
+/* 1. 全局画布与基础排版 */
 html,
 body,
 #root,
+#app,
 [data-app-shell],
 main {
   background-color: var(--pa-bg-canvas) !important;
-  color: var(--pa-text-primary) !important;
+  color: var(--pa-text-primary);
   font-family: var(--pa-font-sans) !important;
   font-size: var(--pa-font-size);
   line-height: var(--pa-line-height);
@@ -50,40 +61,33 @@ main {
   text-rendering: optimizeLegibility;
 }
 
-/* 左侧栏与导航区域 */
+/* 2. 侧边栏与顶栏：保持通透，绝不给内部按钮强加常亮底色或硬框 */
 aside,
-nav,
-[role="navigation"],
-[data-sidebar],
-[class*="sidebar" i] {
+[data-sidebar] {
   background-color: var(--pa-bg-sidebar) !important;
   border-color: var(--pa-border-subtle) !important;
-  color: var(--pa-text-primary);
 }
 
-/* 表面卡片、面板、弹窗与辅助区 */
-[role="dialog"],
-[role="menu"],
-[role="listbox"],
-[data-panel],
-[data-card],
-[class*="popover" i],
-[class*="dropdown" i],
-[class*="modal" i] {
+header,
+[role="banner"] {
+  background-color: var(--pa-bg-sidebar) !important;
+  border-bottom-color: var(--pa-border-subtle) !important;
+}
+
+/* 3. 仅对真正的模态弹窗施加卡片阴影（不触碰 role="menu" / role="listbox" 以免误伤侧边栏与菜单） */
+[role="dialog"] {
   background-color: var(--pa-bg-surface) !important;
   border: 1px solid var(--pa-border) !important;
   border-radius: calc(var(--pa-radius-card) * var(--pa-radius-scale)) !important;
   box-shadow: var(--pa-shadow-panel) !important;
-  color: var(--pa-text-primary) !important;
+  color: var(--pa-text-primary);
 }
 
-/* 输入框与多行文本域 */
+/* 4. 输入框与多行文本域 */
 textarea,
 input[type="text"],
 input[type="search"],
-[contenteditable="true"],
-[data-chat-input],
-[class*="composer" i] {
+[data-chat-input] {
   background-color: var(--pa-bg-input) !important;
   color: var(--pa-text-primary) !important;
   border-color: var(--pa-border) !important;
@@ -92,11 +96,10 @@ input[type="search"],
 
 textarea:focus,
 input[type="text"]:focus,
-input[type="search"]:focus,
-[contenteditable="true"]:focus {
+input[type="search"]:focus {
   border-color: var(--pa-accent) !important;
   outline: none !important;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pa-accent) 24%, transparent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pa-accent) 22%, transparent) !important;
 }
 
 textarea::placeholder,
@@ -104,17 +107,17 @@ input::placeholder {
   color: var(--pa-text-muted) !important;
 }
 
-/* 链接与强调元素 */
+/* 5. 链接与强调元素 */
 a {
-  color: var(--pa-accent) !important;
+  color: var(--pa-accent);
   text-underline-offset: 3px;
 }
 
 a:hover {
-  color: var(--pa-accent-hover) !important;
+  color: var(--pa-accent-hover);
 }
 
-/* 对话画布与 Markdown 内容排版 */
+/* 6. 对话画布与 Markdown 内容排版 */
 article,
 [data-message],
 [class*="prose" i],
@@ -171,7 +174,7 @@ article td,
   border-bottom: 1px solid var(--pa-border-subtle) !important;
 }
 
-/* 行内代码与代码块 */
+/* 7. 行内代码与代码块 */
 code,
 pre,
 kbd {
@@ -189,18 +192,17 @@ kbd {
 
 pre {
   background-color: var(--pa-bg-code) !important;
+  color: var(--pa-text-primary) !important;
   border: 1px solid var(--pa-border) !important;
   border-radius: calc(var(--pa-radius-card) * var(--pa-radius-scale)) !important;
   padding: 0.95rem 1.1rem !important;
   overflow-x: auto;
 }
 
-/* 思考过程与工具调用折叠卡片 */
+/* 8. 思考过程与工具调用折叠卡片 */
 details,
 [data-tool-call],
-[data-thinking],
-[class*="thought" i],
-[class*="tool-call" i] {
+[data-thinking] {
   background-color: var(--pa-bg-surface) !important;
   border: 1px solid var(--pa-border-subtle) !important;
   border-radius: calc(var(--pa-radius-base) * var(--pa-radius-scale)) !important;
@@ -218,7 +220,7 @@ details > summary:hover {
   color: var(--pa-text-primary);
 }
 
-/* 分割线与轻量滚动条 */
+/* 9. 分割线与轻量滚动条 */
 hr {
   border-color: var(--pa-border-subtle) !important;
 }

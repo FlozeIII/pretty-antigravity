@@ -1,75 +1,77 @@
-/* Arc 标志性画框、柔和渐变侧边栏与局部通透层次（纯 CSS，跨平台稳定） */
-
-:root {
-  --pa-arc-frame-gradient: linear-gradient(
-    145deg,
-    #252742 0%,
-    #1c1d31 48%,
-    #221d33 100%
-  );
-  --pa-arc-sidebar-gradient: linear-gradient(
-    180deg,
-    rgba(124, 140, 255, 0.12) 0%,
-    rgba(168, 124, 255, 0.06) 52%,
-    rgba(30, 31, 48, 0.92) 100%
-  );
-}
+/* Arc 极致克制、自然融入背景的暗调氛围（纯 CSS） */
 
 ::selection {
-  background: rgba(124, 140, 255, 0.32);
-  color: #eef0ff;
+  background: rgba(129, 144, 255, 0.28);
+  color: #e8eaf6;
 }
 
-body,
-#root {
-  background: var(--pa-arc-frame-gradient) !important;
-}
-
-/* 左侧栏：Arc 标志性微色调渐变 */
+/* 左侧栏：仅保留极轻的色阶差与微弱顶部氛围，彻底融入整体画布 */
 aside,
-nav,
-[data-sidebar],
-[class*="sidebar" i] {
-  background: var(--pa-arc-sidebar-gradient) !important;
-  border-right: 1px solid rgba(164, 174, 255, 0.12) !important;
+[data-sidebar] {
+  background: linear-gradient(180deg, #1d1f30 0%, #191a27 45%, #171822 100%) !important;
+  border-right: 1px solid rgba(164, 174, 255, 0.05) !important;
 }
 
-/* 主画布：Arc 浮起圆角画框感 */
+/* 彻底消除导航项、分组与顶部路径条的突兀框线，让文字自然浮在背景上 */
+aside *,
+nav *,
+header * {
+  box-shadow: none !important;
+}
+
+aside a,
+aside button,
+nav a,
+nav button,
+header a,
+header button {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+aside a:hover,
+aside button:hover,
+nav a:hover,
+nav button:hover,
+header a:hover,
+header button:hover {
+  background-color: rgba(164, 174, 255, 0.07) !important;
+  color: #eef0ff !important;
+}
+
+aside [aria-current="page"],
+aside [data-active="true"] {
+  background-color: rgba(129, 144, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+/* 主画布：无硬框、无多余阴影，与侧边栏平滑衔接 */
 main {
   background-color: var(--pa-bg-canvas) !important;
-  border-radius: calc(var(--pa-radius-card) * var(--pa-radius-scale));
-  border: 1px solid rgba(164, 174, 255, 0.13);
-  box-shadow: 0 10px 34px rgba(7, 8, 16, 0.42);
-  margin: 8px 8px 8px 0;
-  overflow: hidden;
+  border: none !important;
+  box-shadow: none !important;
 }
 
-/* 浮层、弹窗、下拉菜单：局部 backdrop-filter 玻璃层次 */
-[role="dialog"],
-[role="menu"],
-[role="listbox"],
-[class*="popover" i],
-[class*="dropdown" i],
-[class*="modal" i] {
-  background-color: rgba(35, 37, 56, 0.84) !important;
-  backdrop-filter: blur(18px) saturate(135%);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
-  border: 1px solid rgba(164, 174, 255, 0.22) !important;
+/* 仅对真正的模态弹窗施加毛玻璃层次 */
+[role="dialog"] {
+  background-color: rgba(30, 32, 48, 0.88) !important;
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  border: 1px solid rgba(164, 174, 255, 0.10) !important;
 }
 
-/* 对话输入区：饱满圆角 + 微光描边 */
+/* 对话输入区：克制描边，自然沉入底部 */
 textarea,
 [data-chat-input],
 [class*="composer" i] {
-  background-color: rgba(32, 34, 52, 0.9) !important;
-  border: 1px solid rgba(164, 174, 255, 0.18) !important;
-  box-shadow: 0 4px 18px rgba(8, 9, 18, 0.28);
+  background-color: rgba(29, 31, 46, 0.85) !important;
+  border: 1px solid rgba(164, 174, 255, 0.09) !important;
 }
 
-/* 思考与工具折叠卡片：柔和半透明分层 */
+/* 思考与工具折叠卡片：低噪柔和层次 */
 details,
 [data-thinking],
 [data-tool-call] {
-  background-color: rgba(35, 37, 56, 0.62) !important;
-  border: 1px solid rgba(164, 174, 255, 0.12) !important;
+  background-color: rgba(32, 34, 50, 0.42) !important;
+  border: 1px solid rgba(164, 174, 255, 0.06) !important;
 }

@@ -10,8 +10,7 @@ pre {
 }
 
 aside,
-[data-sidebar],
-[class*="sidebar" i] {
+[data-sidebar] {
   border-right: 1px solid #262738 !important;
 }
 
