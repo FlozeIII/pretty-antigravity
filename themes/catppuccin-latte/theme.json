@@ -1,0 +1,30 @@
+{
+  "id": "catppuccin-latte",
+  "name": "Catppuccin Latte",
+  "author": "Pretty Antigravity",
+  "version": "0.1.0",
+  "description": "Warm, low-glare light theme based on the official Catppuccin Latte palette.",
+  "appearance": "light",
+  "tokens": {
+    "bgCanvas": "#eff1f5",
+    "bgSidebar": "#e6e9ef",
+    "bgSurface": "#ffffff",
+    "bgSurfaceHover": "#dce0e8",
+    "bgInput": "#ffffff",
+    "bgCode": "#e6e9ef",
+    "textPrimary": "#4c4f69",
+    "textSecondary": "#5c5f77",
+    "textMuted": "#8c8fa1",
+    "accent": "#8839ef",
+    "accentHover": "#7287fd",
+    "accentForeground": "#ffffff",
+    "border": "#ccd0da",
+    "borderSubtle": "#dce0e8",
+    "statusSuccess": "#40a02b",
+    "statusWarning": "#df8e1d",
+    "statusError": "#d20f39",
+    "radiusBase": "10px",
+    "radiusCard": "14px",
+    "shadowPanel": "0 10px 28px rgba(76, 79, 105, 0.12)"
+  }
+}

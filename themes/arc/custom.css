@@ -1,0 +1,75 @@
+/* Arc 标志性画框、柔和渐变侧边栏与局部通透层次（纯 CSS，跨平台稳定） */
+
+:root {
+  --pa-arc-frame-gradient: linear-gradient(
+    145deg,
+    #252742 0%,
+    #1c1d31 48%,
+    #221d33 100%
+  );
+  --pa-arc-sidebar-gradient: linear-gradient(
+    180deg,
+    rgba(124, 140, 255, 0.12) 0%,
+    rgba(168, 124, 255, 0.06) 52%,
+    rgba(30, 31, 48, 0.92) 100%
+  );
+}
+
+::selection {
+  background: rgba(124, 140, 255, 0.32);
+  color: #eef0ff;
+}
+
+body,
+#root {
+  background: var(--pa-arc-frame-gradient) !important;
+}
+
+/* 左侧栏：Arc 标志性微色调渐变 */
+aside,
+nav,
+[data-sidebar],
+[class*="sidebar" i] {
+  background: var(--pa-arc-sidebar-gradient) !important;
+  border-right: 1px solid rgba(164, 174, 255, 0.12) !important;
+}
+
+/* 主画布：Arc 浮起圆角画框感 */
+main {
+  background-color: var(--pa-bg-canvas) !important;
+  border-radius: calc(var(--pa-radius-card) * var(--pa-radius-scale));
+  border: 1px solid rgba(164, 174, 255, 0.13);
+  box-shadow: 0 10px 34px rgba(7, 8, 16, 0.42);
+  margin: 8px 8px 8px 0;
+  overflow: hidden;
+}
+
+/* 浮层、弹窗、下拉菜单：局部 backdrop-filter 玻璃层次 */
+[role="dialog"],
+[role="menu"],
+[role="listbox"],
+[class*="popover" i],
+[class*="dropdown" i],
+[class*="modal" i] {
+  background-color: rgba(35, 37, 56, 0.84) !important;
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border: 1px solid rgba(164, 174, 255, 0.22) !important;
+}
+
+/* 对话输入区：饱满圆角 + 微光描边 */
+textarea,
+[data-chat-input],
+[class*="composer" i] {
+  background-color: rgba(32, 34, 52, 0.9) !important;
+  border: 1px solid rgba(164, 174, 255, 0.18) !important;
+  box-shadow: 0 4px 18px rgba(8, 9, 18, 0.28);
+}
+
+/* 思考与工具折叠卡片：柔和半透明分层 */
+details,
+[data-thinking],
+[data-tool-call] {
+  background-color: rgba(35, 37, 56, 0.62) !important;
+  border: 1px solid rgba(164, 174, 255, 0.12) !important;
+}

@@ -1,0 +1,30 @@
+{
+  "id": "arc",
+  "name": "Arc",
+  "author": "Pretty Antigravity",
+  "version": "0.1.0",
+  "description": "Arc-inspired framed canvas with soft tinted gradient sidebar, elevated rounded cards, and subtle translucent surfaces.",
+  "appearance": "dark",
+  "tokens": {
+    "bgCanvas": "#181924",
+    "bgSidebar": "#1e1f30",
+    "bgSurface": "#232538",
+    "bgSurfaceHover": "#2d3049",
+    "bgInput": "#202234",
+    "bgCode": "#13141f",
+    "textPrimary": "#eef0ff",
+    "textSecondary": "#b8bdd8",
+    "textMuted": "#7c82a3",
+    "accent": "#7c8cff",
+    "accentHover": "#9aa6ff",
+    "accentForeground": "#0f1020",
+    "border": "rgba(164, 174, 255, 0.16)",
+    "borderSubtle": "rgba(164, 174, 255, 0.09)",
+    "statusSuccess": "#6ee7b7",
+    "statusWarning": "#fcd34d",
+    "statusError": "#fda4af",
+    "radiusBase": "12px",
+    "radiusCard": "18px",
+    "shadowPanel": "0 18px 44px rgba(8, 9, 18, 0.52)"
+  }
+}

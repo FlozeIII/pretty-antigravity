@@ -1,0 +1,30 @@
+{
+  "id": "catppuccin-mocha",
+  "name": "Catppuccin Mocha",
+  "author": "Pretty Antigravity",
+  "version": "0.1.0",
+  "description": "Soothing pastel dark theme based on the official Catppuccin Mocha palette.",
+  "appearance": "dark",
+  "tokens": {
+    "bgCanvas": "#1e1e2e",
+    "bgSidebar": "#181825",
+    "bgSurface": "#252638",
+    "bgSurfaceHover": "#313244",
+    "bgInput": "#181825",
+    "bgCode": "#11111b",
+    "textPrimary": "#cdd6f4",
+    "textSecondary": "#bac2de",
+    "textMuted": "#7f849c",
+    "accent": "#cba6f7",
+    "accentHover": "#b4befe",
+    "accentForeground": "#11111b",
+    "border": "#313244",
+    "borderSubtle": "#262738",
+    "statusSuccess": "#a6e3a1",
+    "statusWarning": "#f9e2af",
+    "statusError": "#f38ba8",
+    "radiusBase": "10px",
+    "radiusCard": "14px",
+    "shadowPanel": "0 12px 32px rgba(17, 17, 27, 0.45)"
+  }
+}

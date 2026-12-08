@@ -1,0 +1,17 @@
+/* Catppuccin Latte 细节增强 */
+
+::selection {
+  background: rgba(136, 57, 239, 0.18);
+  color: #4c4f69;
+}
+
+pre {
+  background-color: #e6e9ef !important;
+  border-color: #ccd0da !important;
+}
+
+details,
+[data-thinking],
+[data-tool-call] {
+  background-color: rgba(255, 255, 255, 0.72) !important;
+}
