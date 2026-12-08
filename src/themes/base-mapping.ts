@@ -83,10 +83,10 @@ header,
   color: var(--pa-text-primary);
 }
 
-/* 4. 输入框与多行文本域：保持内部打字区透明无框，绝不在外层输入卡片里再套一层盒子 */
+/* 4. 输入框与多行文本域：不强制覆盖 textarea 文字色，避免破坏双层代码编辑器的 transparent 叠层 */
 textarea {
   background-color: transparent !important;
-  color: var(--pa-text-primary) !important;
+  caret-color: var(--pa-accent);
   border: none !important;
   box-shadow: none !important;
   outline: none !important;
@@ -179,7 +179,7 @@ article td,
   border-bottom: 1px solid var(--pa-border-subtle) !important;
 }
 
-/* 7. 行内代码与代码块 */
+/* 7. 行内代码与代码块（仅对 Markdown/对话正文 pre 施加 padding，避免破坏叠层代码编辑器对齐） */
 code,
 pre,
 kbd {
@@ -195,9 +195,12 @@ kbd {
   font-size: 0.9em;
 }
 
-pre {
+article pre,
+[data-message] pre,
+[class*="prose" i] pre,
+[class*="markdown" i] pre {
   background-color: var(--pa-bg-code) !important;
-  color: var(--pa-text-primary) !important;
+  color: var(--pa-text-primary);
   border: 1px solid var(--pa-border) !important;
   border-radius: calc(var(--pa-radius-card) * var(--pa-radius-scale)) !important;
   padding: 0.95rem 1.1rem !important;
