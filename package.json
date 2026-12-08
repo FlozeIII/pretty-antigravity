@@ -1,0 +1,35 @@
+{
+  "name": "pretty-antigravity",
+  "version": "0.1.0",
+  "description": "Open-source theme engine and CLI to beautify the Antigravity 2.0 desktop app with live hot reload and lossless restore.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "pretty-antigravity": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "themes",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@electron/asar": "^3.2.18",
+    "commander": "^13.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}
