@@ -199,8 +199,7 @@ article pre,
 [data-message] pre,
 [class*="prose" i] pre,
 [class*="markdown" i] pre {
-  background-color: var(--pa-bg-code) !important;
-  color: var(--pa-text-primary);
+  background-color: transparent !important;
   border: none !important;
   border-radius: 0 !important;
   overflow-x: auto;
