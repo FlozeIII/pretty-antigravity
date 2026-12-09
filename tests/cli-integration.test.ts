@@ -1,7 +1,13 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { createPackage, createPackageWithOptions, getRawHeader } from '@electron/asar';
+import {
+  createPackage,
+  createPackageFromStreams,
+  createPackageWithOptions,
+  getRawHeader,
+} from '@electron/asar';
+import { createReadStream } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { runApplyCommand } from '../src/commands/apply.js';
 import { runDoctorCommand } from '../src/commands/doctor.js';
@@ -318,5 +324,76 @@ describe('Seam 1: CLI / Core Command 端到端集成测试', () => {
         skipProcessCheck: true,
       }),
     ).rejects.toThrow(/拒绝跨实例还原/);
+  });
+
+  it('精确保留「仅文件级 unpacked: true、父目录未设 unpacked」的深层 unpacked 布局', async () => {
+    const fx = await createSyntheticHostFixture();
+    const stageDir = await fs.mkdtemp(path.join(os.tmpdir(), 'pa-file-unpacked-'));
+    try {
+      await fs.mkdir(path.join(stageDir, 'dist'), { recursive: true });
+      await fs.mkdir(path.join(stageDir, 'node_modules', 'chrome-devtools-mcp', 'build'), {
+        recursive: true,
+      });
+      const pkgPath = path.join(stageDir, 'package.json');
+      const mainPath = path.join(stageDir, 'dist', 'main.js');
+      const unpackedFilePath = path.join(
+        stageDir,
+        'node_modules',
+        'chrome-devtools-mcp',
+        'build',
+        'index.js',
+      );
+      await fs.writeFile(
+        pkgPath,
+        JSON.stringify({ name: 'antigravity', version: '2.39.0', main: 'dist/main.js' }),
+        'utf8',
+      );
+      await fs.writeFile(mainPath, 'console.log("main-v2.39");\n', 'utf8');
+      await fs.writeFile(unpackedFilePath, 'module.exports = {};\n', 'utf8');
+
+      await createPackageFromStreams(fx.asarPath, [
+        { type: 'directory', path: 'dist', unpacked: false },
+        { type: 'directory', path: 'node_modules', unpacked: false },
+        { type: 'directory', path: 'node_modules/chrome-devtools-mcp', unpacked: false },
+        { type: 'directory', path: 'node_modules/chrome-devtools-mcp/build', unpacked: false },
+        {
+          type: 'file',
+          path: 'package.json',
+          unpacked: false,
+          stat: await fs.lstat(pkgPath),
+          streamGenerator: () => createReadStream(pkgPath),
+        },
+        {
+          type: 'file',
+          path: 'dist/main.js',
+          unpacked: false,
+          stat: await fs.lstat(mainPath),
+          streamGenerator: () => createReadStream(mainPath),
+        },
+        {
+          type: 'file',
+          path: 'node_modules/chrome-devtools-mcp/build/index.js',
+          unpacked: true,
+          stat: await fs.lstat(unpackedFilePath),
+          streamGenerator: () => createReadStream(unpackedFilePath),
+        },
+      ]);
+    } finally {
+      await fs.rm(stageDir, { recursive: true, force: true });
+    }
+
+    const res = await runApplyCommand({
+      appDir: fx.appDir,
+      userConfigDir: fx.userConfigDir,
+      skipProcessCheck: true,
+    });
+    expect(res.patch.status).toBe('applied');
+
+    const header = getRawHeader(fx.asarPath).header as {
+      files: Record<string, any>;
+    };
+    expect(
+      header.files.node_modules.files['chrome-devtools-mcp'].files.build.files['index.js'].unpacked,
+    ).toBe(true);
   });
 });

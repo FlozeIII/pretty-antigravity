@@ -1,10 +1,12 @@
 import {
+  type AsarStreamType,
   createPackage,
-  createPackageWithOptions,
+  createPackageFromStreams,
   extractAll,
   extractFile,
   getRawHeader,
 } from '@electron/asar';
+import { createReadStream } from 'node:fs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -77,52 +79,94 @@ function buildPatchBlock(): string {
 }
 
 interface UnpackedLayout {
-  unpackDirs: string[];
-  unpackFiles: string[];
-  totalUnpackedFiles: number;
+  unpackedDirs: Set<string>;
+  unpackedFiles: Set<string>;
 }
 
 /**
- * 扫描原始 app.asar header，提取所有 unpacked 目录与文件，
- * 以便重打包时 100% 保留原有 app.asar.unpacked 布局（避免原生模块被压回 asar）。
+ * 扫描原始 app.asar header，提取所有 unpacked 目录与文件的 POSIX 相对路径集合，
+ * 以便重打包时通过 createPackageFromStreams 逐条 1:1 保留原始 unpacked 布局
+ * （彻底规避 minimatch 对绝对路径与大批量文件路径匹配失效的问题）。
  */
 function collectUnpackedLayout(asarPath: string): UnpackedLayout {
   const { header } = getRawHeader(asarPath);
-  const unpackDirs: string[] = [];
-  const unpackFiles: string[] = [];
-  let totalUnpackedFiles = 0;
+  const unpackedDirs = new Set<string>();
+  const unpackedFiles = new Set<string>();
 
   function walk(node: Record<string, unknown>, relPath: string, insideUnpackedDir: boolean): void {
     const files = node.files as Record<string, Record<string, unknown>> | undefined;
     if (files) {
-      const dirIsUnpacked = node.unpacked === true;
-      if (dirIsUnpacked && !insideUnpackedDir && relPath.length > 0) {
-        unpackDirs.push(relPath);
+      const dirIsUnpacked = node.unpacked === true || insideUnpackedDir;
+      if (dirIsUnpacked && relPath.length > 0) {
+        unpackedDirs.add(relPath);
       }
-      const nextInside = insideUnpackedDir || dirIsUnpacked;
       for (const [name, child] of Object.entries(files)) {
         const childPath = relPath ? `${relPath}/${name}` : name;
-        walk(child, childPath, nextInside);
+        walk(child, childPath, dirIsUnpacked);
       }
       return;
     }
 
-    if (node.unpacked === true) {
-      totalUnpackedFiles += 1;
-      if (!insideUnpackedDir) {
-        unpackFiles.push(relPath);
-      }
+    if (node.unpacked === true || insideUnpackedDir) {
+      unpackedFiles.add(relPath);
     }
   }
 
   walk(header as unknown as Record<string, unknown>, '', false);
-  return { unpackDirs, unpackFiles, totalUnpackedFiles };
+  return { unpackedDirs, unpackedFiles };
 }
 
-function toBraceGlob(items: string[]): string | undefined {
-  if (items.length === 0) return undefined;
-  if (items.length === 1) return items[0];
-  return `{${items.join(',')}}`;
+/**
+ * 递归遍历解包目录，生成供 createPackageFromStreams 使用的有序条目列表，
+ * 精准保留每个目录与文件的原始 unpacked 标志。
+ */
+async function collectAsarStreams(
+  rootDir: string,
+  layout: UnpackedLayout,
+): Promise<AsarStreamType[]> {
+  const streams: AsarStreamType[] = [];
+
+  async function walk(currentDir: string, relDir: string): Promise<void> {
+    const entries = await fs.readdir(currentDir, { withFileTypes: true });
+    entries.sort((a, b) => a.name.localeCompare(b.name));
+
+    for (const entry of entries) {
+      const absPath = path.join(currentDir, entry.name);
+      const relPosix = relDir ? `${relDir}/${entry.name}` : entry.name;
+
+      if (entry.isDirectory()) {
+        streams.push({
+          type: 'directory',
+          path: relPosix,
+          unpacked: layout.unpackedDirs.has(relPosix),
+        });
+        await walk(absPath, relPosix);
+      } else if (entry.isSymbolicLink()) {
+        const stat = await fs.lstat(absPath);
+        const symlink = await fs.readlink(absPath);
+        streams.push({
+          type: 'link',
+          path: relPosix,
+          symlink,
+          unpacked: layout.unpackedFiles.has(relPosix),
+          stat,
+          streamGenerator: () => createReadStream(absPath),
+        });
+      } else if (entry.isFile()) {
+        const stat = await fs.lstat(absPath);
+        streams.push({
+          type: 'file',
+          path: relPosix,
+          unpacked: layout.unpackedFiles.has(relPosix),
+          stat,
+          streamGenerator: () => createReadStream(absPath),
+        });
+      }
+    }
+  }
+
+  await walk(rootDir, '');
+  return streams;
 }
 
 /**
@@ -159,13 +203,9 @@ async function buildPatchedAsar(
       await fs.appendFile(mainJsPath, buildPatchBlock(), 'utf8');
     }
 
-    const unpackDirGlob = toBraceGlob(originalUnpacked.unpackDirs);
-    const unpackFileGlob = toBraceGlob(originalUnpacked.unpackFiles);
-    if (unpackDirGlob || unpackFileGlob) {
-      await createPackageWithOptions(extractDir, outputAsarPath, {
-        ...(unpackDirGlob ? { unpackDir: unpackDirGlob } : {}),
-        ...(unpackFileGlob ? { unpack: unpackFileGlob } : {}),
-      });
+    if (originalUnpacked.unpackedDirs.size > 0 || originalUnpacked.unpackedFiles.size > 0) {
+      const streams = await collectAsarStreams(extractDir, originalUnpacked);
+      await createPackageFromStreams(outputAsarPath, streams);
     } else {
       await createPackage(extractDir, outputAsarPath);
     }
@@ -180,10 +220,12 @@ async function buildPatchedAsar(
     } catch {
       throw new Error('重新打包后的 app.asar 中缺少 Loader 模块，已中止替换。');
     }
-    if (originalUnpacked.totalUnpackedFiles > 0) {
+    if (originalUnpacked.unpackedFiles.size > 0) {
       const repackedUnpacked = collectUnpackedLayout(outputAsarPath);
-      if (repackedUnpacked.totalUnpackedFiles < originalUnpacked.totalUnpackedFiles) {
-        throw new Error('重新打包后的 app.asar 丢失了原有的 unpacked 布局，已中止替换。');
+      if (repackedUnpacked.unpackedFiles.size < originalUnpacked.unpackedFiles.size) {
+        throw new Error(
+          `重新打包后的 app.asar 丢失了原有的 unpacked 布局（原 ${originalUnpacked.unpackedFiles.size}，现 ${repackedUnpacked.unpackedFiles.size}），已中止替换。`,
+        );
       }
     }
   } finally {
