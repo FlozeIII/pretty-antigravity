@@ -201,9 +201,8 @@ article pre,
 [class*="markdown" i] pre {
   background-color: var(--pa-bg-code) !important;
   color: var(--pa-text-primary);
-  border: 1px solid var(--pa-border) !important;
-  border-radius: calc(var(--pa-radius-card) * var(--pa-radius-scale)) !important;
-  padding: 0.95rem 1.1rem !important;
+  border: none !important;
+  border-radius: 0 !important;
   overflow-x: auto;
 }
 
