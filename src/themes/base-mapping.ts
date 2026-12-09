@@ -17,10 +17,12 @@ export const BASE_MAPPING_CSS = `/* === Layer 1: Pretty Antigravity Base Selecto
   --pa-radius-scale: 1;
   --pa-chat-max-width: 860px;
 
-  /* 同步常见宿主级等宽字体变量 */
+  /* 同步常见宿主级等宽字体变量（支持穿透 Shadow DOM） */
   --font-mono: var(--pa-font-mono) !important;
   --font-code: var(--pa-font-mono) !important;
   --font-family-mono: var(--pa-font-mono) !important;
+  --editor-font-family: var(--pa-font-mono) !important;
+  --sw-mono: var(--pa-font-mono) !important;
 
   /* 同步常见宿主级 CSS 变量别名 */
   --background: var(--pa-bg-canvas);
