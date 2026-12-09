@@ -17,6 +17,11 @@ export const BASE_MAPPING_CSS = `/* === Layer 1: Pretty Antigravity Base Selecto
   --pa-radius-scale: 1;
   --pa-chat-max-width: 860px;
 
+  /* 同步常见宿主级等宽字体变量 */
+  --font-mono: var(--pa-font-mono) !important;
+  --font-code: var(--pa-font-mono) !important;
+  --font-family-mono: var(--pa-font-mono) !important;
+
   /* 同步常见宿主级 CSS 变量别名 */
   --background: var(--pa-bg-canvas);
   --foreground: var(--pa-text-primary);
@@ -179,10 +184,16 @@ article td,
   border-bottom: 1px solid var(--pa-border-subtle) !important;
 }
 
-/* 7. 行内代码与代码块（仅对 Markdown/对话正文 pre 施加 padding，避免破坏叠层代码编辑器对齐） */
+/* 7. 行内代码与代码块（穿透内部语法高亮 span 与 Tailwind font-mono，确保等宽字体 100% 生效） */
 code,
+code *,
 pre,
-kbd {
+pre *,
+kbd,
+[class*="font-mono"],
+[class*="font-mono"] *,
+.monaco-editor .view-lines,
+.monaco-editor .view-lines * {
   font-family: var(--pa-font-mono) !important;
 }
 
