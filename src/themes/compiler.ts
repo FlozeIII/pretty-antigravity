@@ -150,6 +150,7 @@ function compileFontOnlyCss(overrides: UserOverridesConfig, userCss: string): st
         '}',
         'code, code *, pre, pre *, kbd, samp, [class*="font-mono"], [class*="font-mono"] *, .monaco-editor .view-lines, .monaco-editor .view-lines * {',
         '  font-family: var(--pa-font-mono) !important;',
+        '  text-rendering: optimizeLegibility !important;',
         '}',
       ].join('\n'),
     );
