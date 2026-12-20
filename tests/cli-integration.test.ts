@@ -396,4 +396,42 @@ describe('Seam 1: CLI / Core Command 端到端集成测试', () => {
       header.files.node_modules.files['chrome-devtools-mcp'].files.build.files['index.js'].unpacked,
     ).toBe(true);
   });
+
+  it('font-only 模式仅输出字体覆写与 user.css，绝不覆盖官方 /theme 配色变量', async () => {
+    const fx = await createSyntheticHostFixture();
+    await runListCommand({ userConfigDir: fx.userConfigDir });
+
+    await fs.writeFile(
+      getConfigFilePath(fx.userConfigDir),
+      JSON.stringify(
+        {
+          mode: 'single',
+          activeTheme: 'font-only',
+          overrides: {
+            monoFontFamily: '"Maple Mono NF CN", monospace',
+          },
+        },
+        null,
+        2,
+      ),
+      'utf8',
+    );
+    await fs.writeFile(
+      getUserCssFilePath(fx.userConfigDir),
+      'code { font-feature-settings: "calt" 1; }\n',
+      'utf8',
+    );
+
+    const used = await runUseCommand({
+      theme: 'font-only',
+      userConfigDir: fx.userConfigDir,
+    });
+    expect(used.compiled.activeTheme).toBe('font-only');
+
+    const activeCss = await fs.readFile(path.join(fx.userConfigDir, 'active.css'), 'utf8');
+    expect(activeCss).toContain('--pa-font-mono: "Maple Mono NF CN", monospace;');
+    expect(activeCss).toContain('font-feature-settings: "calt" 1;');
+    expect(activeCss).not.toContain('--pa-bg-canvas');
+    expect(activeCss).not.toContain('background-color');
+  });
 });

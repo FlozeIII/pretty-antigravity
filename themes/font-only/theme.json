@@ -1,0 +1,30 @@
+{
+  "id": "font-only",
+  "name": "Font Only (Companion for Official /theme)",
+  "author": "Pretty Antigravity",
+  "version": "0.1.0",
+  "description": "Applies only typography overrides (e.g. Maple Mono + ligatures) and user.css without overriding official Antigravity theme colors.",
+  "appearance": "dark",
+  "tokens": {
+    "bgCanvas": "inherit",
+    "bgSidebar": "inherit",
+    "bgSurface": "inherit",
+    "bgSurfaceHover": "inherit",
+    "bgInput": "inherit",
+    "bgCode": "inherit",
+    "textPrimary": "inherit",
+    "textSecondary": "inherit",
+    "textMuted": "inherit",
+    "accent": "inherit",
+    "accentHover": "inherit",
+    "accentForeground": "inherit",
+    "border": "inherit",
+    "borderSubtle": "inherit",
+    "statusSuccess": "inherit",
+    "statusWarning": "inherit",
+    "statusError": "inherit",
+    "radiusBase": "0px",
+    "radiusCard": "0px",
+    "shadowPanel": "none"
+  }
+}
